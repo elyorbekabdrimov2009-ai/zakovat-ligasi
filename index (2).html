@@ -1,0 +1,652 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#0B1020">
+<title>Zakovat Ligasi</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0B1020;--card:rgba(255,255,255,.06);--card2:rgba(255,255,255,.10);--line:rgba(255,255,255,.11);
+  --gold:#F5B700;--gold2:#FFE08A;--gold3:#B87500;--teal:#1FB5A8;--teal2:#7DFFF0;
+  --text:#fff;--muted:#9AA6C6;--red:#FF5A6E;--green:#2ED39A;--amber:#FFB020;
+  --safe-b:env(safe-area-inset-bottom,0px);--safe-t:env(safe-area-inset-top,0px);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font-family:'Manrope',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none}
+h1,h2,h3,.sora{font-family:'Sora','Manrope',system-ui,sans-serif;margin:0}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+#bg{position:fixed;inset:0;z-index:0;background:
+  radial-gradient(520px 420px at 85% -8%,rgba(60,107,255,.26),transparent 60%),
+  radial-gradient(520px 460px at 5% 105%,rgba(31,181,168,.26),transparent 60%),
+  radial-gradient(420px 320px at 50% 38%,rgba(245,183,0,.09),transparent 70%),
+  linear-gradient(180deg,#0E1636,#0B1020 55%,#080C19);}
+#bg:after{content:"";position:absolute;inset:0;opacity:.5;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'><g fill='none' stroke='%23F5B700' stroke-opacity='.07' stroke-width='1'><path d='M32 4l8 12-8 12-8-12z'/><path d='M32 36l8 12-8 12-8-12z'/><path d='M4 32l12-8 12 8-12 8z'/><path d='M36 32l12-8 12 8-12 8z'/></g></svg>");}
+#app{position:fixed;left:0;right:0;top:0;bottom:calc(74px + var(--safe-b));z-index:1;overflow-y:auto;overflow-x:hidden;padding:calc(14px + var(--safe-t)) 16px 18px;-webkit-overflow-scrolling:touch}
+#app.full{bottom:0;padding-bottom:calc(18px + var(--safe-b))}
+#app>.screen{animation:fadeUp .38s cubic-bezier(.2,.8,.2,1) both}
+#app>.screen.noanim{animation:none}
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes pop{0%{transform:scale(.8);opacity:0}60%{transform:scale(1.06)}100%{transform:scale(1);opacity:1}}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-7px)}40%{transform:translateX(7px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+@keyframes floatUp{0%{opacity:0;transform:translate(-50%,10px) scale(.8)}20%{opacity:1}100%{opacity:0;transform:translate(-50%,-70px) scale(1.15)}}
+@keyframes shine{0%{transform:translateX(-120%)}100%{transform:translateX(220%)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:24px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 10px 30px rgba(0,0,0,.28)}
+.row{display:flex;align-items:center;gap:12px}
+.sp{flex:1}
+.muted{color:var(--muted)}
+.hero{padding:18px;position:relative;overflow:hidden}
+.hero:before{content:"";position:absolute;right:-60px;top:-60px;width:200px;height:200px;border-radius:50%;background:radial-gradient(circle,rgba(245,183,0,.25),transparent 70%)}
+.avatar{width:54px;height:54px;border-radius:18px;display:grid;place-items:center;font:800 22px 'Sora',sans-serif;color:#1b1200;background:linear-gradient(135deg,var(--gold2),var(--gold) 55%,var(--gold3));box-shadow:0 6px 20px rgba(245,183,0,.35)}
+.name{font:800 18px 'Sora',sans-serif}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:99px;background:var(--card2);border:1px solid var(--line);font-size:12px;font-weight:700;color:#dfe6ff}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.lvl{position:relative;width:58px;height:58px;flex:none}
+.lvl svg{width:58px;height:58px;transform:rotate(-90deg)}
+.lvl b{position:absolute;inset:0;display:grid;place-items:center;font:800 17px 'Sora',sans-serif}
+.lvl small{position:absolute;left:0;right:0;bottom:-15px;text-align:center;font-size:10px;font-weight:700;color:var(--muted)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:20px}
+.stat{padding:10px 8px;border-radius:16px;background:rgba(0,0,0,.22);border:1px solid var(--line);text-align:center}
+.stat b{display:block;font:800 18px 'Sora',sans-serif}
+.stat span{font-size:11px;color:var(--muted);font-weight:700}
+.btn{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:16px 18px;border-radius:20px;font:800 17px 'Sora',sans-serif;color:#1b1200;background:linear-gradient(135deg,var(--gold2),var(--gold) 50%,var(--gold3));box-shadow:0 10px 28px rgba(245,183,0,.35),inset 0 1px 0 rgba(255,255,255,.55);transition:transform .15s}
+.btn:active{transform:scale(.97)}
+.btn:after{content:"";position:absolute;top:0;bottom:0;width:40%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.45),transparent);animation:shine 3.2s infinite}
+.btn.ghost{background:var(--card2);color:var(--text);box-shadow:none;border:1px solid var(--line);font-size:15px}
+.btn.ghost:after{display:none}
+.btn[disabled]{opacity:.5;filter:grayscale(.4)}
+.sec{display:flex;align-items:center;justify-content:space-between;margin:22px 2px 12px}
+.sec h3{font-size:16px}
+.sec span{font-size:12px;color:var(--muted);font-weight:700}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sub{padding:16px 14px;border-radius:22px;text-align:left;position:relative;overflow:hidden;transition:transform .15s,border-color .2s}
+.sub:active{transform:scale(.96)}
+.sub .ic{font-size:26px;width:46px;height:46px;border-radius:15px;display:grid;place-items:center;margin-bottom:10px;background:linear-gradient(135deg,rgba(255,255,255,.14),rgba(255,255,255,.04));border:1px solid var(--line)}
+.sub b{display:block;font:800 15px 'Sora',sans-serif}
+.sub small{color:var(--muted);font-weight:700;font-size:11px}
+.sub.on{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold),0 10px 30px rgba(245,183,0,.2)}
+.pills{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 8px;scrollbar-width:none}
+.pills::-webkit-scrollbar{display:none}
+.pill{flex:none;padding:10px 16px;border-radius:99px;background:var(--card);border:1px solid var(--line);font-weight:800;font-size:14px;transition:.2s}
+.pill.on{background:linear-gradient(135deg,var(--gold2),var(--gold));color:#1b1200;border-color:transparent;box-shadow:0 6px 18px rgba(245,183,0,.35)}
+.title{font-size:24px;margin:4px 2px 4px}
+.sub2{color:var(--muted);font-size:13px;margin:0 2px 16px;font-weight:600}
+.reg{padding:14px 12px;border-radius:18px;display:flex;align-items:center;gap:10px;text-align:left;font-weight:800;font-size:14px;transition:.15s}
+.reg:active{transform:scale(.96)}
+.reg i{font-style:normal;width:34px;height:34px;border-radius:11px;display:grid;place-items:center;font:800 14px 'Sora',sans-serif;background:linear-gradient(135deg,var(--teal2),var(--teal));color:#04332f;flex:none}
+.reg.on{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}
+.gtop{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.prog{font:800 14px 'Sora',sans-serif;color:var(--muted)}
+.badge{padding:6px 12px;border-radius:99px;font-weight:800;font-size:12px}
+.lv1{background:rgba(46,211,154,.15);color:var(--green);border:1px solid rgba(46,211,154,.4)}
+.lv2{background:rgba(255,176,32,.15);color:var(--amber);border:1px solid rgba(255,176,32,.4)}
+.lv3{background:rgba(255,90,110,.15);color:var(--red);border:1px solid rgba(255,90,110,.4)}
+.bar{height:7px;border-radius:9px;background:rgba(255,255,255,.09);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,var(--teal),var(--gold));transition:width .5s cubic-bezier(.2,.8,.2,1)}
+.timer{position:relative;width:92px;height:92px;margin:16px auto 6px}
+.timer svg{width:92px;height:92px;transform:rotate(-90deg)}
+.timer b{position:absolute;inset:0;display:grid;place-items:center;font:800 28px 'Sora',sans-serif}
+.timer.warn b{color:var(--amber)}
+.timer.crit b{color:var(--red);animation:pulse .6s infinite}
+.qcard{padding:22px 18px;margin:10px 0 14px;font:700 19px/1.4 'Manrope',sans-serif;text-align:center;min-height:104px;display:grid;place-items:center}
+.opts{display:grid;gap:10px}
+.opt{display:flex;align-items:center;gap:12px;padding:14px;border-radius:18px;background:var(--card);border:1.5px solid var(--line);text-align:left;font-weight:700;font-size:16px;transition:transform .12s,background .2s,border-color .2s}
+.opt:active{transform:scale(.97)}
+.opt .l{flex:none;width:32px;height:32px;border-radius:11px;display:grid;place-items:center;font:800 14px 'Sora',sans-serif;background:var(--card2)}
+.opt.ok{background:rgba(46,211,154,.18);border-color:var(--green);animation:pop .35s}
+.opt.ok .l{background:var(--green);color:#042c1e}
+.opt.bad{background:rgba(255,90,110,.16);border-color:var(--red);animation:shake .4s}
+.opt.bad .l{background:var(--red);color:#2b0309}
+.opt.dim{opacity:.45}
+.float{position:fixed;left:50%;top:46%;z-index:20;font:800 34px 'Sora',sans-serif;color:var(--gold);text-shadow:0 4px 24px rgba(245,183,0,.7);animation:floatUp 1.2s ease-out forwards;pointer-events:none}
+.res{text-align:center;padding-top:10px}
+.bigring{position:relative;width:176px;height:176px;margin:12px auto 18px}
+.bigring svg{width:176px;height:176px;transform:rotate(-90deg)}
+.bigring b{position:absolute;inset:0;display:grid;place-items:center;font:800 44px 'Sora',sans-serif;background:linear-gradient(135deg,var(--gold2),var(--gold));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.bigring small{position:absolute;left:0;right:0;bottom:34px;text-align:center;font-size:12px;color:var(--muted);font-weight:700}
+.lvup{display:inline-block;margin:8px 0 0;padding:8px 16px;border-radius:99px;font-weight:800;background:linear-gradient(135deg,var(--gold2),var(--gold));color:#1b1200;animation:pop .5s}
+.seg{display:grid;grid-template-columns:1fr 1fr;padding:4px;border-radius:18px;background:var(--card);border:1px solid var(--line);margin:8px 0 18px}
+.seg button{padding:11px;border-radius:14px;font-weight:800;font-size:14px;color:var(--muted);transition:.2s}
+.seg button.on{background:linear-gradient(135deg,var(--gold2),var(--gold));color:#1b1200;box-shadow:0 4px 14px rgba(245,183,0,.3)}
+.podium{display:grid;grid-template-columns:1fr 1.1fr 1fr;gap:8px;align-items:end;margin-bottom:16px}
+.pod{border-radius:22px 22px 14px 14px;padding:14px 6px 12px;text-align:center;border:1px solid var(--line);position:relative}
+.pod .m{font-size:26px}
+.pod b{display:block;font:800 13px 'Sora',sans-serif;margin-top:4px;word-break:break-word}
+.pod span{font-size:12px;font-weight:800;color:var(--gold)}
+.pod.p1{height:176px;background:linear-gradient(180deg,rgba(245,183,0,.28),rgba(245,183,0,.05));border-color:rgba(245,183,0,.5);box-shadow:0 0 30px rgba(245,183,0,.2)}
+.pod.p2{height:146px;background:linear-gradient(180deg,rgba(200,210,230,.22),rgba(200,210,230,.04))}
+.pod.p3{height:130px;background:linear-gradient(180deg,rgba(205,127,50,.24),rgba(205,127,50,.04))}
+.li{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:18px;margin-bottom:8px;background:var(--card);border:1px solid var(--line)}
+.li .n{width:30px;text-align:center;font:800 15px 'Sora',sans-serif;color:var(--muted)}
+.li b{font-weight:800;font-size:14px}
+.li small{display:block;color:var(--muted);font-weight:600;font-size:11px}
+.li .pt{margin-left:auto;font:800 14px 'Sora',sans-serif;color:var(--gold)}
+.li.me{border-color:var(--gold);background:rgba(245,183,0,.1);box-shadow:0 0 0 1px var(--gold)}
+.soon{position:relative;padding:18px;border-radius:22px;margin-bottom:10px;display:flex;gap:14px;align-items:center}
+.soon .ic{font-size:28px;width:54px;height:54px;border-radius:18px;display:grid;place-items:center;background:linear-gradient(135deg,rgba(255,255,255,.14),rgba(255,255,255,.04));border:1px solid var(--line)}
+.soon b{font:800 16px 'Sora',sans-serif;display:block}
+.soon small{color:var(--muted);font-weight:600;font-size:12px}
+.tag{margin-left:auto;padding:5px 10px;border-radius:99px;font-size:11px;font-weight:800;background:rgba(31,181,168,.18);color:var(--teal2);border:1px solid rgba(31,181,168,.4);white-space:nowrap}
+.rankcard{padding:16px;margin-top:12px;display:flex;align-items:center;gap:14px}
+.rankcard .big{font:800 30px 'Sora',sans-serif;background:linear-gradient(135deg,var(--gold2),var(--gold));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+#tabs{position:fixed;left:12px;right:12px;bottom:calc(10px + var(--safe-b));height:62px;z-index:5;display:grid;grid-template-columns:repeat(4,1fr);padding:6px;border-radius:24px;background:rgba(18,26,56,.78);border:1px solid var(--line);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:0 10px 30px rgba(0,0,0,.45)}
+#tabs.hide{display:none}
+#tabs button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border-radius:18px;font-size:11px;font-weight:800;color:var(--muted);transition:.25s}
+#tabs svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#tabs button.on{color:#1b1200;background:linear-gradient(135deg,var(--gold2),var(--gold));box-shadow:0 4px 16px rgba(245,183,0,.4)}
+#toast{position:fixed;left:50%;bottom:calc(92px + var(--safe-b));transform:translateX(-50%) translateY(20px);opacity:0;z-index:30;max-width:88%;padding:12px 18px;border-radius:16px;background:rgba(20,28,60,.95);border:1px solid var(--line);font-weight:700;font-size:14px;text-align:center;transition:.3s;pointer-events:none}
+#toast.show{opacity:1;transform:translateX(-50%)}
+#fx{position:fixed;inset:0;z-index:25;pointer-events:none}
+.demo{position:fixed;top:calc(6px + var(--safe-t));right:10px;z-index:9;font-size:10px;font-weight:800;padding:4px 9px;border-radius:99px;background:rgba(245,183,0,.2);color:var(--gold2);border:1px solid rgba(245,183,0,.5)}
+.loader{display:grid;place-items:center;height:60vh}
+.loader i{width:46px;height:46px;border-radius:50%;border:4px solid rgba(255,255,255,.12);border-top-color:var(--gold);animation:spin .8s linear infinite}
+.logo{display:grid;place-items:center;height:70vh;text-align:center;gap:10px}
+.logo .sh{width:110px;height:130px;margin:0 auto 8px;filter:drop-shadow(0 0 24px rgba(245,183,0,.55))}
+.about{font-size:12px;color:var(--muted);text-align:center;margin:20px 0 4px;font-weight:600}
+[data-act]{cursor:pointer}
+.switch{position:relative;display:inline-block;width:50px;height:30px;border-radius:99px;background:rgba(255,255,255,.14);transition:.25s;flex:none}
+.switch:after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:.25s}
+.switch.on{background:linear-gradient(135deg,var(--teal2),var(--teal))}
+.switch.on:after{transform:translateX(20px)}
+.ach{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.a{padding:14px 6px;border-radius:18px;text-align:center;background:var(--card);border:1px solid var(--line)}
+.a .e{font-size:28px}
+.a b{display:block;font:800 11px 'Sora',sans-serif;margin-top:6px}
+.a small{display:block;color:var(--muted);font-size:10px;font-weight:600;margin-top:2px;line-height:1.3}
+.a.lock{filter:grayscale(1);opacity:.4}
+.a.got{border-color:rgba(245,183,0,.55);background:rgba(245,183,0,.09);box-shadow:0 0 18px rgba(245,183,0,.16)}
+.accrow{margin:12px 0 4px}
+.accrow .t{display:flex;justify-content:space-between;font-weight:800;font-size:13px;margin-bottom:6px}
+.week{display:flex;gap:6px;margin-top:16px}
+.week i{flex:1;height:9px;border-radius:9px;background:rgba(255,255,255,.1)}
+.week i.on{background:linear-gradient(90deg,var(--amber),var(--gold));box-shadow:0 0 10px rgba(245,183,0,.5)}
+.modal{position:fixed;inset:0;z-index:40;background:rgba(5,8,19,.82);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);display:grid;place-items:center;padding:20px;animation:fadeUp .3s both}
+.mbox{width:100%;max-width:380px;padding:22px;background:#121a38}
+.step{display:flex;gap:12px;align-items:flex-start;margin:14px 0;font-weight:600;font-size:14px;line-height:1.5}
+.step i{font-style:normal;flex:none;width:34px;height:34px;border-radius:12px;display:grid;place-items:center;font:800 15px 'Sora',sans-serif;background:linear-gradient(135deg,var(--gold2),var(--gold));color:#1b1200}
+.mi{padding:14px;margin-bottom:10px;border-radius:18px}
+.mi p{margin:0 0 8px;font-weight:700;line-height:1.4}
+.mi .ya{font-size:13px;font-weight:700;color:var(--green)}
+.mi .yo{font-size:13px;font-weight:700;color:var(--red);margin-top:2px}
+body.reduce *{animation:none!important;transition:none!important}
+button.li{width:100%;text-align:left;font:inherit;color:inherit}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="bg"></div>
+<div id="app"></div>
+<nav id="tabs" class="hide"></nav>
+<div id="toast"></div>
+<canvas id="fx"></canvas>
+<script>
+'use strict';
+/* ====== CONFIG ====== */
+const API = 'https://azwutglhqnlqovodwztt.supabase.co/functions/v1/bright-handler';
+const SUBJECTS = [
+  {n:'Matematika', ic:'∑'}, {n:'Ona tili', ic:'📖'}, {n:'Tarix', ic:'🏛️'},
+  {n:'Ingliz tili', ic:'🌍'}, {n:'Biologiya', ic:'🧬'}
+];
+const GRADES = [5,6,7,8,9,10,11];
+const TIME = {1:30, 2:40, 3:50};
+const ERR = {
+  no_region:"Avval viloyatingni tanla",
+  no_questions:"Bu fan va sinf uchun savol hali yo'q",
+  no_session:"O'yin topilmadi, qaytadan boshla",
+  unauthorized:"Ilovani Telegram ichida oching",
+  server:"Server xatosi, birozdan keyin urinib ko'r",
+  network:"Internet aloqasi yo'q"
+};
+
+/* ====== TELEGRAM ====== */
+const tg = window.Telegram && window.Telegram.WebApp;
+try {
+  if (tg) {
+    tg.ready(); tg.expand();
+    tg.setHeaderColor && tg.setHeaderColor('#0B1020');
+    tg.setBackgroundColor && tg.setBackgroundColor('#0B1020');
+    tg.disableVerticalSwipes && tg.disableVerticalSwipes();
+  }
+} catch (e) {}
+const INIT = (tg && tg.initData) || '';
+const DEMO = !INIT;
+const hap = (t, k) => { if (!CFG.haptic) return; try { tg.HapticFeedback[t](k); } catch (e) {} };
+const $ = s => document.querySelector(s);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ====== LOCAL STORAGE, SETTINGS, SOUND ====== */
+const LS = {
+  get(k, d) { try { const v = localStorage.getItem('zl_' + k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem('zl_' + k, JSON.stringify(v)); } catch (e) {} }
+};
+const CFG = Object.assign({sound:true, haptic:true, anim:true}, LS.get('cfg', {}));
+let STATS = Object.assign({games:0, answered:0, correct:0, perfect:0, cats:{}}, LS.get('stats', {}));
+let MIST = LS.get('mist', []);
+let AC;
+function beep(f, d, type = 'sine', v = .08, t = 0) {
+  if (!CFG.sound) return;
+  try {
+    AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+    const o = AC.createOscillator(), g = AC.createGain(), n = AC.currentTime + t;
+    o.type = type; o.frequency.value = f;
+    g.gain.setValueAtTime(v, n); g.gain.exponentialRampToValueAtTime(.0001, n + d);
+    o.connect(g); g.connect(AC.destination); o.start(n); o.stop(n + d);
+  } catch (e) {}
+}
+const sfx = {
+  ok() { beep(660, .12, 'triangle'); beep(880, .18, 'triangle', .08, .1); },
+  bad() { beep(220, .28, 'sawtooth', .05); },
+  tick() { beep(1000, .05, 'square', .025); },
+  win() { [523, 659, 784, 1046].forEach((f, i) => beep(f, .22, 'triangle', .08, i * .12)); }
+};
+const ACH = [
+  {ic:'🎯', t:`Birinchi qadam`, d:`1 ta o'yin`, test:(m, s) => s.games >= 1},
+  {ic:'🧠', t:`50 to'g'ri`, d:`50 ta to'g'ri javob`, test:(m, s) => s.correct >= 50},
+  {ic:'💯', t:`Mukammal`, d:`5/5 natija`, test:(m, s) => s.perfect >= 1},
+  {ic:'🔥', t:`3 kun`, d:`3 kunlik seriya`, test:m => m.streak >= 3},
+  {ic:'🌋', t:`Haftalik`, d:`7 kunlik seriya`, test:m => m.streak >= 7},
+  {ic:'⭐', t:`Level 5`, d:`5-levelga chiq`, test:m => m.level >= 5},
+  {ic:'👑', t:`Level 10`, d:`10-levelga chiq`, test:m => m.level >= 10},
+  {ic:'🪙', t:`50 tanga`, d:`50 tanga yig'`, test:m => m.coins >= 50},
+  {ic:'📚', t:`Hamma fan`, d:`5 ta fanda o'yna`, test:(m, s) => SUBJECTS.filter(x => s.cats[x.n] && s.cats[x.n].a).length >= 5}
+];
+
+/* ====== API ====== */
+async function call(action, p = {}) {
+  if (DEMO) return mock(action, p);
+  let r;
+  try {
+    r = await fetch(API, {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({action, initData: INIT, ...p})});
+  } catch (e) { throw new Error('network'); }
+  const j = await r.json().catch(() => ({error:'server'}));
+  if (!r.ok || j.error) throw new Error(j.error || 'server');
+  return j;
+}
+
+/* ====== DEMO MOCK (browser preview only) ====== */
+const REG = ['Toshkent shahri','Toshkent viloyati','Andijon','Buxoro',"Farg'ona",'Jizzax','Xorazm','Namangan','Navoiy','Qashqadaryo','Samarqand','Sirdaryo','Surxondaryo',"Qoraqalpog'iston"];
+const MQ = [
+ {q:'Quyoshga eng yaqin sayyora qaysi?',o:['Venera','Merkuriy','Mars','Yer'],c:1,d:1,k:'Biologiya'},
+ {q:"Suvning kimyoviy formulasi qaysi?",o:['CO2','H2O','O2','NaCl'],c:1,d:1,k:'Biologiya'},
+ {q:"2 ning 5-darajasi nechaga teng?",o:['10','25','32','64'],c:2,d:1,k:'Matematika'},
+ {q:"Mirzo Ulug'bek rasadxonasi qaysi shaharda?",o:['Buxoro','Samarqand','Toshkent','Xiva'],c:1,d:2,k:'Tarix'},
+ {q:"x² − 5x + 6 = 0 ildizlari qaysi?",o:['1 va 6','2 va 3','−2 va −3','−1 va 6'],c:1,d:2,k:'Matematika'},
+ {q:"Hujayraning «energiya stansiyasi» qaysi?",o:['Yadro','Mitoxondriya','Ribosoma','Vakuola'],c:1,d:2,k:'Biologiya'},
+ {q:"Geometrik progressiyada b₁=2, q=3 bo'lsa, b₄=?",o:['18','54','27','162'],c:1,d:3,k:'Matematika'},
+ {q:"«Qutadg'u bilig» muallifi kim?",o:["Koshg'ariy","Yusuf Xos Hojib",'Yassaviy',"Rabg'uziy"],c:1,d:3,k:'Ona tili'}
+];
+const DM = {score:0, profile:{first_name:'Mehmon',username:null,region_id:null,region:null,xp:0,level:1,coins:0,streak:0}};
+let msess = null;
+function mock(action, p) {
+  return new Promise(res => setTimeout(() => res(h()), 220));
+  function pub(q, i) { return {id:i, category:q.k || 'Aralash', question:q.q, options:q.o, difficulty:q.d, points:q.d*10}; }
+  function h() {
+    if (action === 'me') return {profile:{...DM.profile}, regions:REG.map((n,i)=>({id:i+1,name:n})), telegram_id:777, bot:'zakovat_ligasi_bot'};
+    if (action === 'setRegion') { DM.profile.region_id = +p.region_id; DM.profile.region = REG[p.region_id-1]; return {ok:true}; }
+    if (action === 'start') {
+      const ids = MQ.map((_,i)=>i).sort(()=>Math.random()-.5).slice(0,5);
+      msess = {ids, pos:0, score:0, correct:0};
+      return {total:5, pos:0, question:pub(MQ[ids[0]], ids[0])};
+    }
+    if (action === 'answer') {
+      const q = MQ[msess.ids[msess.pos]]; const ok = +p.index === q.c; const pts = q.d*10;
+      if (ok) { msess.score += pts; msess.correct++; }
+      msess.pos++;
+      const r = {correct:ok, correct_index:q.c, points:ok?pts:0};
+      if (msess.pos < 5) { r.pos = msess.pos; r.next = pub(MQ[msess.ids[msess.pos]], msess.ids[msess.pos]); }
+      else {
+        const xp = DM.profile.xp + msess.score, level = Math.floor(xp/100)+1;
+        DM.profile.xp = xp; DM.profile.level = level; DM.profile.coins += msess.correct;
+        DM.profile.streak = Math.max(1, DM.profile.streak); DM.score += msess.score;
+        r.finished = {correct:msess.correct, total:5, points:msess.score, streak:DM.profile.streak, xp, level};
+      }
+      return r;
+    }
+    if (action === 'ranking') {
+      const regions = REG.map((n,i)=>({id:i+1,name:n,points:(i+1===DM.profile.region_id?DM.score:0)}));
+      const players = DM.score > 0 ? [{first_name:DM.profile.first_name,xp:DM.profile.xp,level:DM.profile.level,regions:{name:DM.profile.region}}] : [];
+      return {regions, my_region_id:DM.profile.region_id, players};
+    }
+    throw new Error('server');
+  }
+}
+
+/* ====== STATE ====== */
+const S = {screen:'splash', me:null, regions:[], bot:'zakovat_ligasi_bot', tgid:0, sel:{cat:null, grade:null}, game:null, rankTab:'regions', timer:null};
+const app = $('#app'), tabsEl = $('#tabs');
+
+function toast(msg) {
+  const t = $('#toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('show'), 2600);
+}
+const errMsg = e => ERR[e && e.message] || ERR.server;
+
+/* ====== CONFETTI ====== */
+const cv = $('#fx'), cx = cv.getContext('2d'); let parts = [], raf = 0;
+function sizeCv() { cv.width = innerWidth * devicePixelRatio; cv.height = innerHeight * devicePixelRatio; }
+addEventListener('resize', sizeCv); sizeCv();
+function confetti(n = 140) {
+  if (!CFG.anim) return;
+  const cols = ['#F5B700','#FFE08A','#1FB5A8','#7DFFF0','#ffffff','#3C6BFF'];
+  for (let i = 0; i < n; i++) parts.push({x:cv.width/2, y:cv.height*.35, vx:(Math.random()-.5)*16*devicePixelRatio, vy:(-Math.random()*13-4)*devicePixelRatio, g:.42*devicePixelRatio, s:(4+Math.random()*6)*devicePixelRatio, r:Math.random()*6, vr:(Math.random()-.5)*.4, c:cols[i%cols.length], life:1});
+  if (!raf) raf = requestAnimationFrame(tick);
+}
+function tick() {
+  cx.clearRect(0,0,cv.width,cv.height);
+  parts.forEach(p => { p.vy += p.g; p.x += p.vx; p.y += p.vy; p.r += p.vr; p.life -= .006; cx.save(); cx.globalAlpha = Math.max(p.life,0); cx.translate(p.x,p.y); cx.rotate(p.r); cx.fillStyle = p.c; cx.fillRect(-p.s/2,-p.s/3,p.s,p.s*.6); cx.restore(); });
+  parts = parts.filter(p => p.life > 0 && p.y < cv.height + 40);
+  if (parts.length) raf = requestAnimationFrame(tick); else { raf = 0; cx.clearRect(0,0,cv.width,cv.height); }
+}
+
+/* ====== HELPERS ====== */
+function ring(pct, r, w, id) {
+  const C = 2*Math.PI*r;
+  return `<svg viewBox="0 0 ${2*(r+w)} ${2*(r+w)}"><defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7DFFF0"/><stop offset=".5" stop-color="#F5B700"/><stop offset="1" stop-color="#FFE08A"/></linearGradient></defs>
+  <circle cx="${r+w}" cy="${r+w}" r="${r}" fill="none" stroke="rgba(255,255,255,.1)" stroke-width="${w}"/>
+  <circle class="rp" cx="${r+w}" cy="${r+w}" r="${r}" fill="none" stroke="url(#${id})" stroke-width="${w}" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-pct)}" style="transition:stroke-dashoffset .6s cubic-bezier(.2,.8,.2,1)"/></svg>`;
+}
+function countUp(el, to, ms = 900, suffix = '') {
+  const t0 = performance.now();
+  (function f(t) { const k = Math.min((t-t0)/ms, 1); el.textContent = Math.round(to*(1-Math.pow(1-k,3))) + suffix; if (k < 1) requestAnimationFrame(f); })(t0);
+}
+function share(custom) {
+  const link = `https://t.me/${S.bot}?start=ref_${S.tgid}`;
+  const text = custom || 'Zakovat Ligasida bellashamiz! Viloyating nomidan jang qil! ⚡';
+  const url = `https://t.me/share/url?url=${encodeURIComponent(link)}&text=${encodeURIComponent(text)}`;
+  if (tg && tg.openTelegramLink) tg.openTelegramLink(url); else window.open(url, '_blank');
+}
+async function refreshMe() {
+  const d = await call('me'); S.me = d.profile; S.regions = d.regions; S.tgid = d.telegram_id; S.bot = d.bot || S.bot;
+}
+const initial = n => (String(n || 'Z').trim()[0] || 'Z').toUpperCase();
+
+/* ====== NAVIGATION ====== */
+const ICONS = {
+  home:'<path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
+  rank:'<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/>',
+  duel:'<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>',
+  profile:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>'
+};
+const TABS = [['home','Bosh'],['rank','Reyting'],['duel','Duel'],['profile','Profil']];
+const TABOF = {home:'home',setup:'home',game:'home',result:'home',rank:'rank',duel:'duel',profile:'profile',regions:'profile',mist:'profile'};
+function go(s) {
+  clearInterval(S.timer); S.screen = s; render();
+  try { app.scrollTo(0,0); } catch (e) {}
+}
+function drawTabs() {
+  const hide = ['splash','game','result'].includes(S.screen) || (S.screen === 'regions' && !S.me.region_id);
+  tabsEl.classList.toggle('hide', hide); app.classList.toggle('full', hide);
+  tabsEl.innerHTML = TABS.map(([k,l]) => `<button data-act="tab" data-v="${k}" class="${TABOF[S.screen]===k?'on':''}"><svg viewBox="0 0 24 24">${ICONS[k]}</svg>${l}</button>`).join('');
+  if (tg && tg.BackButton) {
+    const back = S.screen === 'setup' || S.screen === 'mist' || (S.screen === 'regions' && S.me && S.me.region_id);
+    back ? tg.BackButton.show() : tg.BackButton.hide();
+  }
+}
+if (tg && tg.BackButton) tg.BackButton.onClick(() => go(['regions','mist'].includes(S.screen) ? 'profile' : 'home'));
+
+let lastScreen = '';
+function render() {
+  const keep = [...app.querySelectorAll('.pills')].map(p => p.scrollLeft);
+  const noanim = S.screen === 'setup' && lastScreen === 'setup'; lastScreen = S.screen;
+  const f = {splash:vSplash, regions:vRegions, home:vHome, setup:vSetup, game:vGame, result:vResult, rank:vRank, duel:vDuel, profile:vProfile, mist:vMist}[S.screen];
+  app.innerHTML = (DEMO ? '<div class="demo">DEMO</div>' : '') + `<div class="screen${noanim?' noanim':''}">${f()}</div>`;
+  app.querySelectorAll('.pills').forEach((p,i) => { if (keep[i]) p.scrollLeft = keep[i]; });
+  drawTabs();
+  const after = {home:homeAfter, rank:rankAfter, game:gameAfter, result:resultAfter}[S.screen];
+  after && after();
+}
+
+/* ====== VIEWS ====== */
+function vSplash() {
+  return `<div class="logo"><div><svg class="sh" viewBox="0 0 120 140"><defs><linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFF3C4"/><stop offset=".5" stop-color="#F5B700"/><stop offset="1" stop-color="#B87500"/></linearGradient></defs><path d="M60 4c14 8 32 10 52 10v52c0 34-22 56-52 70C30 122 8 100 8 66V14C28 14 46 12 60 4z" fill="url(#g1)"/><path d="M60 14c12 6 28 9 42 10v42c0 28-18 46-42 58C36 112 18 94 18 66V24c14-1 30-4 42-10z" fill="#0E1636"/><path d="M68 28L36 78h24l-8 36 34-52H62z" fill="url(#g1)"/></svg>
+  <h1 style="font-size:30px;background:linear-gradient(135deg,#FFE08A,#F5B700);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent">ZAKOVAT LIGASI</h1>
+  <p class="muted" style="font-weight:700;margin:8px 0 0">Viloyating nomidan jang qil!</p></div></div>`;
+}
+function vRegions() {
+  const cur = S.me && S.me.region_id;
+  return `<h2 class="title">${cur ? 'Viloyatni o\'zgartirish' : 'Viloyatingni tanla'}</h2>
+  <p class="sub2">Barcha ballaring shu viloyat hisobiga qo'shiladi</p>
+  <div class="grid2">${S.regions.map(r => `<button class="card reg ${cur===r.id?'on':''}" data-act="pickRegion" data-v="${r.id}"><i>${esc(initial(r.name))}</i>${esc(r.name)}</button>`).join('')}</div>`;
+}
+function vHome() {
+  const m = S.me, xp = m.xp % 100;
+  return `<div class="card hero"><div class="row"><div class="avatar">${esc(initial(m.first_name))}</div>
+    <div class="sp"><div class="name">${esc(m.first_name || 'Mehmon')}</div><div class="chips"><span class="chip">📍 ${esc(m.region || 'Viloyat yo\'q')}</span></div></div>
+    <div class="lvl">${ring(xp/100, 24, 5, 'lg1')}<b>${m.level}</b><small>LEVEL</small></div></div>
+    <div class="stats"><div class="stat"><b>🔥 ${m.streak}</b><span>Streak</span></div><div class="stat"><b>🪙 ${m.coins}</b><span>Tanga</span></div><div class="stat"><b>⭐ ${m.xp}</b><span>XP</span></div></div>
+    <div class="week">${[1,2,3,4,5,6,7].map(i => `<i class="${i <= Math.min(m.streak, 7) ? 'on' : ''}"></i>`).join('')}</div>
+    <div class="muted" style="font-size:11px;font-weight:700;margin-top:7px;text-align:center">${m.streak ? '🔥 ' + m.streak + ' kunlik seriya' : "Bugun o'yna va seriyani boshla"}</div></div>
+  <div class="card rankcard" id="rankcard"><div class="sp"><div class="muted" style="font-size:12px;font-weight:700">HAFTALIK JANG</div><div style="font-weight:800;margin-top:3px">${esc(m.region || '')}</div></div><div class="big" id="rk">…</div></div>
+  <div style="margin-top:16px"><button class="btn" data-act="quick">⚡ O'ynash</button></div>
+  <div class="sec"><h3>Fanlar</h3><span>5-11 sinf</span></div>
+  <div class="grid2">${SUBJECTS.map(s => `<button class="card sub" data-act="subject" data-v="${esc(s.n)}"><div class="ic">${s.ic}</div><b>${s.n}</b><small>Oson → Qiyin</small></button>`).join('')}
+  <button class="card sub" data-act="subject" data-v=""><div class="ic">🎲</div><b>Aralash</b><small>Hamma fandan</small></button></div>`;
+}
+async function homeAfter() {
+  try {
+    const r = await call('ranking'); if (S.screen !== 'home') return;
+    const list = [...r.regions].sort((a,b) => b.points - a.points);
+    const i = list.findIndex(x => x.id === r.my_region_id);
+    const el = $('#rk'); if (el) el.textContent = i >= 0 ? `#${i+1} · ${list[i].points}` : '—';
+  } catch (e) {}
+}
+function vSetup() {
+  const c = S.sel.cat || '', g = S.sel.grade;
+  return `<h2 class="title">O'yin sozlamalari</h2><p class="sub2">Fan va sinfni tanla, 5 ta savol beriladi</p>
+  <div class="sec" style="margin-top:6px"><h3>Fan</h3></div>
+  <div class="pills">${[{n:''}, ...SUBJECTS].map(s => `<button class="pill ${c===s.n?'on':''}" data-act="setCat" data-v="${esc(s.n)}">${s.n || '🎲 Aralash'}</button>`).join('')}</div>
+  <div class="sec" style="margin-top:6px"><h3>Sinf</h3></div>
+  <div class="pills">${[0,...GRADES].map(x => `<button class="pill ${(g||0)===x?'on':''}" data-act="setGrade" data-v="${x}">${x ? x + '-sinf' : '📖 Hamma sinf'}</button>`).join('')}</div>
+  <div class="card" style="padding:14px;margin:16px 0;font-size:13px;font-weight:700;line-height:1.7">
+   <span class="badge lv1">Oson +10</span> <span class="badge lv2">O'rta +20</span> <span class="badge lv3">Qiyin +30</span>
+   <div class="muted" style="margin-top:8px;font-weight:600">Savol vaqti: oson 30s, o'rta 40s, qiyin 50s</div></div>
+  <button class="btn" data-act="start">Boshlash</button>`;
+}
+function vGame() {
+  const g = S.game, q = g.q, lv = q.difficulty || 1, total = TIME[lv] || 30;
+  return `<div class="gtop"><div class="prog">Savol ${g.pos+1}/${g.total}</div><span class="badge lv${lv}">${['','Oson','O\'rta','Qiyin'][lv]} +${q.points}</span></div>
+  <div class="bar"><i style="width:${(g.pos/g.total)*100}%"></i></div>
+  <div class="timer" id="timer">${ring(1, 40, 6, 'tg1')}<b id="tsec">${total}</b></div>
+  <div class="card qcard">${esc(q.question)}</div>
+  <div class="opts">${q.options.map((o,i) => `<button class="opt" data-act="ans" data-v="${i}"><span class="l">${'ABCD'[i]}</span>${esc(o)}</button>`).join('')}</div>`;
+}
+function gameAfter() {
+  const g = S.game; g.locked = false;
+  const total = TIME[g.q.difficulty] || 30, t0 = Date.now(); let lastSec = -1;
+  clearInterval(S.timer);
+  S.timer = setInterval(() => {
+    const left = Math.max(0, total - (Date.now() - t0) / 1000), sec = Math.ceil(left);
+    const rp = $('#timer .rp'), ts = $('#tsec'), box = $('#timer');
+    if (!rp) return clearInterval(S.timer);
+    const C = 2*Math.PI*40; rp.style.transition = 'none'; rp.style.strokeDashoffset = C * (1 - left/total);
+    ts.textContent = sec; box.className = 'timer' + (sec <= 5 ? ' crit' : sec <= 10 ? ' warn' : '');
+    if (sec !== lastSec && sec <= 5 && sec > 0) { hap('impactOccurred', 'light'); sfx.tick(); }
+    lastSec = sec;
+    if (left <= 0) { clearInterval(S.timer); answer(-1); }
+  }, 100);
+}
+async function answer(idx) {
+  const g = S.game; if (g.locked) return; g.locked = true; clearInterval(S.timer);
+  const btns = [...document.querySelectorAll('.opt')]; btns.forEach(b => b.style.pointerEvents = 'none');
+  let r; try { r = await call('answer', {pos:g.pos, index:idx}); } catch (e) { toast(errMsg(e)); go('home'); return; }
+  const cat = g.q.category || '', key = g.q.question;
+  STATS.answered++; if (r.correct) STATS.correct++;
+  const cc = STATS.cats[cat] || (STATS.cats[cat] = {a:0, c:0}); cc.a++; if (r.correct) cc.c++;
+  MIST = MIST.filter(x => x.q !== key);
+  if (!r.correct) MIST = [{q:key, o:g.q.options, c:r.correct_index, y:idx, cat}, ...MIST].slice(0, 40);
+  if (r.finished) { STATS.games++; if (r.finished.correct === r.finished.total) STATS.perfect++; }
+  LS.set('stats', STATS); LS.set('mist', MIST);
+  r.correct ? sfx.ok() : sfx.bad();
+  btns.forEach((b,i) => {
+    if (i === r.correct_index) b.classList.add('ok'); else if (i === idx) b.classList.add('bad'); else b.classList.add('dim');
+  });
+  if (r.correct) { hap('notificationOccurred','success'); const f = document.createElement('div'); f.className = 'float'; f.textContent = '+' + r.points; document.body.appendChild(f); setTimeout(() => f.remove(), 1200); g.score += r.points; }
+  else hap('notificationOccurred','error');
+  setTimeout(() => {
+    if (r.finished) { S.result = r.finished; go('result'); }
+    else { g.pos = r.pos; g.q = r.next; render(); }
+  }, 1300);
+}
+function vResult() {
+  const r = S.result, pct = r.total ? r.correct / r.total : 0, up = S.prevLevel && r.level > S.prevLevel;
+  return `<div class="res"><h2 class="title" style="text-align:center">${pct >= .8 ? 'Ajoyib natija! 🏆' : pct >= .5 ? 'Yaxshi! 👏' : 'Mashq qilishda davom et 💪'}</h2>
+  <div class="bigring">${ring(pct, 74, 12, 'rg1')}<b><span id="cu">0</span></b><small>${r.correct}/${r.total} to'g'ri</small></div>
+  ${up ? `<div class="lvup">🎉 Yangi level: ${r.level}</div>` : ''}
+  <div class="stats" style="margin:20px 0"><div class="stat"><b>+${r.points}</b><span>Ball</span></div><div class="stat"><b>🔥 ${r.streak}</b><span>Streak</span></div><div class="stat"><b>⭐ ${r.xp}</b><span>XP</span></div></div>
+  <p class="muted" style="font-weight:700;margin:0 0 18px">Ballaring viloyatingga qo'shildi ✅</p>
+  <button class="btn" data-act="again">Yana o'ynash</button>
+  <div style="height:10px"></div><button class="btn ghost" data-act="shareRes">📣 Natijani ulashish</button>
+  <div style="height:10px"></div><button class="btn ghost" data-act="home">Bosh sahifa</button></div>`;
+}
+function resultAfter() {
+  const r = S.result, el = $('#cu'); if (el) countUp(el, Math.round(r.correct / r.total * 100), 900, '%');
+  if (r.correct / r.total >= .6) { confetti(); hap('notificationOccurred','success'); sfx.win(); }
+}
+function vRank() {
+  return `<h2 class="title">Reyting</h2><div class="seg"><button data-act="rtab" data-v="regions" class="${S.rankTab==='regions'?'on':''}">Viloyatlar</button><button data-act="rtab" data-v="players" class="${S.rankTab==='players'?'on':''}">O'yinchilar</button></div><div id="rbody"><div class="loader"><i></i></div></div>`;
+}
+async function rankAfter() {
+  let r; try { r = await call('ranking'); } catch (e) { $('#rbody').innerHTML = `<p class="muted" style="text-align:center">${errMsg(e)}</p>`; return; }
+  if (S.screen !== 'rank') return;
+  const el = $('#rbody'); if (!el) return;
+  if (S.rankTab === 'regions') {
+    const l = [...r.regions].sort((a,b) => b.points - a.points), top = l.slice(0,3), M = ['🥇','🥈','🥉'];
+    const pod = [1,0,2].filter(i => top[i]).map(i => `<div class="pod p${i+1}"><div class="m">${M[i]}</div><b>${esc(top[i].name)}</b><span>${top[i].points}</span></div>`).join('');
+    el.innerHTML = `<div class="podium">${pod}</div>` + l.slice(3).map((x,i) => `<div class="li ${x.id===r.my_region_id?'me':''}"><div class="n">${i+4}</div><b>${esc(x.name)}</b><div class="pt">${x.points}</div></div>`).join('');
+  } else {
+    el.innerHTML = r.players.length ? r.players.map((p,i) => `<div class="li"><div class="n">${i<3?['🥇','🥈','🥉'][i]:i+1}</div><div><b>${esc(p.first_name || 'Noma\'lum')}</b><small>${esc(p.regions && p.regions.name || '')} · ${p.level}-level</small></div><div class="pt">${p.xp}</div></div>`).join('') : '<p class="muted" style="text-align:center">Hali o\'yinchi yo\'q</p>';
+  }
+}
+function vDuel() {
+  return `<h2 class="title">Jang maydoni</h2><p class="sub2">Do'stlaring bilan bellash va viloyatlar jangi</p>
+  <div class="card soon"><div class="ic">⚔️</div><div><b>Do'st bilan duel</b><small>Havolani yubor, birga bellashing</small></div></div>
+  <button class="btn" data-act="share">Do'stni chaqirish</button>
+  <div class="sec"><h3>Tez orada</h3></div>
+  <div class="card soon"><div class="ic">🎯</div><div><b>Tasodifiy raqib</b><small>Online 1v1 duel</small></div><span class="tag">Tez orada</span></div>
+  <div class="card soon"><div class="ic">👥</div><div><b>Zakovat 5×5</b><small>Viloyat jamoalari jangi</small></div><span class="tag">Tez orada</span></div>
+  <div class="card soon"><div class="ic">📝</div><div><b>DTM test</b><small>Imtihon rejimi va xatolar tahlili</small></div><span class="tag">Tez orada</span></div>
+  <div class="card soon"><div class="ic">🏘️</div><div><b>Tumanlar reytingi</b><small>Tumaning nomidan ko'tarilish</small></div><span class="tag">Tez orada</span></div>`;
+}
+function vProfile() {
+  const m = S.me, st = STATS;
+  const acc = st.answered ? Math.round(st.correct / st.answered * 100) : 0;
+  const subj = SUBJECTS.filter(x => st.cats[x.n] && st.cats[x.n].a);
+  const got = ACH.filter(x => x.test(m, st)).length;
+  const sw = (k, ic, t, d) => `<div class="card li" data-act="toggle" data-v="${k}"><div style="font-size:20px">${ic}</div><div><b>${t}</b><small>${d}</small></div><span class="switch ${CFG[k] ? 'on' : ''}" style="margin-left:auto"></span></div>`;
+  return `<div class="card hero" style="text-align:center"><div class="avatar" style="margin:0 auto 10px;width:74px;height:74px;font-size:30px;border-radius:24px">${esc(initial(m.first_name))}</div>
+  <div class="name" style="font-size:20px">${esc(m.first_name || 'Mehmon')}</div>${m.username ? `<div class="muted" style="font-weight:700;font-size:13px;margin-top:2px">@${esc(m.username)}</div>` : ''}
+  <div class="stats"><div class="stat"><b>${m.level}</b><span>Level</span></div><div class="stat"><b>${m.xp}</b><span>XP</span></div><div class="stat"><b>🔥 ${m.streak}</b><span>Streak</span></div></div></div>
+  <div class="card li" style="margin-top:12px;padding:16px"><div style="font-size:22px">📍</div><div><b>${esc(m.region || 'Tanlanmagan')}</b><small>Mening viloyatim</small></div><button class="tag" style="margin-left:auto" data-act="chgRegion">O'zgartirish</button></div>
+  <div class="card li" style="padding:16px"><div style="font-size:22px">🪙</div><div><b>${m.coins} tanga</b><small>Har to'g'ri javob uchun 1 tanga</small></div></div>
+  <div style="margin-top:14px"><button class="btn" data-act="share">👥 Do'st taklif qilish (+50 tanga)</button></div>
+
+  <div class="sec"><h3>Statistika</h3><span>${acc}% aniqlik</span></div>
+  <div class="card" style="padding:16px">
+    <div class="stats" style="margin:0 0 4px"><div class="stat"><b>${st.games}</b><span>O'yin</span></div><div class="stat"><b>${st.answered}</b><span>Savol</span></div><div class="stat"><b>${st.correct}</b><span>To'g'ri</span></div></div>
+    ${subj.length ? subj.map(x => { const c = st.cats[x.n], p = Math.round(c.c / c.a * 100); return `<div class="accrow"><div class="t"><span>${x.ic} ${x.n}</span><span>${p}%</span></div><div class="bar"><i style="width:${p}%"></i></div></div>`; }).join('') : `<p class="muted" style="font-weight:600;font-size:13px;margin:12px 0 0;text-align:center">Hali o'yin o'ynalmagan</p>`}
+  </div>
+
+  <div class="sec"><h3>Yutuqlar</h3><span>${got}/${ACH.length}</span></div>
+  <div class="ach">${ACH.map(x => `<div class="a ${x.test(m, st) ? 'got' : 'lock'}"><div class="e">${x.ic}</div><b>${x.t}</b><small>${x.d}</small></div>`).join('')}</div>
+
+  <div class="sec"><h3>O'rganish</h3></div>
+  <button class="card li" data-act="mist"><div style="font-size:22px">📝</div><div><b>Xatolarim</b><small>${MIST.length ? MIST.length + ' ta savol ustida ishla' : "Hozircha xato yo'q"}</small></div><span class="tag" style="margin-left:auto">${MIST.length}</span></button>
+  <button class="card li" data-act="tutor"><div style="font-size:22px">❓</div><div><b>Qanday o'ynaladi?</b><small>Qisqa qo'llanma</small></div></button>
+
+  <div class="sec"><h3>Sozlamalar</h3></div>
+  ${sw('sound', '🔊', 'Ovoz', 'Javob va taymer ovozlari')}
+  ${sw('haptic', '📳', 'Tebranish', 'Tugmalarda sezgir javob')}
+  ${sw('anim', '✨', 'Animatsiyalar', 'Konfetti va harakatli effektlar')}
+  <p class="about">Zakovat Ligasi · @${esc(S.bot)}</p>`;
+}
+function vMist() {
+  const l = MIST;
+  return `<h2 class="title">Xatolarim</h2><p class="sub2">To'g'ri javobni eslab qol, keyin qayta o'yna</p>` + (l.length
+    ? l.map(x => `<div class="card mi"><p>${esc(x.q)}</p><div class="ya">✅ ${esc(x.o[x.c])}</div>${x.y >= 0 ? `<div class="yo">❌ ${esc(x.o[x.y])}</div>` : `<div class="yo">⏱ Vaqt tugadi</div>`}<div class="muted" style="font-size:11px;font-weight:700;margin-top:6px">${esc(x.cat || '')}</div></div>`).join('') + `<button class="btn ghost" data-act="clearMist">Tozalash</button>`
+    : `<div class="card" style="padding:34px 20px;text-align:center"><div style="font-size:42px">🎉</div><b class="sora" style="font-size:17px">Xato yo'q!</b><p class="muted" style="font-weight:600;margin:8px 0 0">Noto'g'ri javob bergan savollaring shu yerda saqlanadi</p></div>`);
+}
+function maybeTutorial() {
+  if (!LS.get('seen', 0)) { LS.set('seen', 1); setTimeout(showTutorial, 600); }
+}
+function showTutorial() {
+  if (document.getElementById('modal')) return;
+  const d = document.createElement('div'); d.className = 'modal'; d.id = 'modal';
+  d.innerHTML = `<div class="card mbox"><h2 style="font-size:20px;text-align:center;margin-bottom:6px">Qanday o'ynaladi? ⚡</h2>
+  <div class="step"><i>1</i><div>Viloyatingni tanla. Barcha ballaring shu viloyatga qo'shiladi.</div></div>
+  <div class="step"><i>2</i><div>Fan va sinfni tanla. Har o'yinda 5 ta savol beriladi.</div></div>
+  <div class="step"><i>3</i><div>Vaqt tugamasdan javob ber. Qiyin savol ko'proq ball beradi.</div></div>
+  <div class="step"><i>4</i><div>Har kuni o'yna, seriyani saqla va viloyatingni birinchi o'ringa chiqar!</div></div>
+  <button class="btn" data-act="closeModal" style="margin-top:8px">Tushunarli</button></div>`;
+  document.body.appendChild(d);
+}
+
+/* ====== EVENTS ====== */
+document.addEventListener('click', async e => {
+  const t = e.target.closest('[data-act]'); if (!t) return;
+  const a = t.dataset.act, v = t.dataset.v; hap('selectionChanged');
+  if (a === 'pickRegion') {
+    t.style.pointerEvents = 'none';
+    try { await call('setRegion', {region_id:+v}); await refreshMe(); confetti(60); toast('Viloyat tanlandi ✅'); go('home'); maybeTutorial(); }
+    catch (er) { toast(errMsg(er)); t.style.pointerEvents = ''; }
+  }
+  else if (a === 'quick') { S.sel = {cat:null, grade:null}; go('setup'); }
+  else if (a === 'subject') { S.sel = {cat: v || null, grade:null}; go('setup'); }
+  else if (a === 'setCat') { S.sel.cat = v || null; render(); }
+  else if (a === 'setGrade') { S.sel.grade = +v || null; render(); }
+  else if (a === 'start' || a === 'again') {
+    if (a === 'again' && !S.sel) S.sel = {cat:null, grade:null};
+    t.disabled = true;
+    try {
+      const p = {}; if (S.sel.cat) p.category = S.sel.cat; if (S.sel.grade) p.grade = S.sel.grade;
+      const r = await call('start', p);
+      S.prevLevel = S.me.level; S.game = {total:r.total, pos:r.pos, q:r.question, score:0, locked:false}; go('game');
+    } catch (er) { toast(errMsg(er)); t.disabled = false; if (er.message === 'no_region') go('regions'); }
+  }
+  else if (a === 'ans') answer(+v);
+  else if (a === 'home') { await refreshMe().catch(() => {}); go('home'); }
+  else if (a === 'tab') {
+    if (v === 'home') { await refreshMe().catch(() => {}); }
+    if (v === 'profile') { await refreshMe().catch(() => {}); }
+    go(v);
+  }
+  else if (a === 'rtab') { S.rankTab = v; render(); }
+  else if (a === 'share') share();
+  else if (a === 'chgRegion') go('regions');
+  else if (a === 'mist') go('mist');
+  else if (a === 'clearMist') { MIST = []; LS.set('mist', MIST); render(); }
+  else if (a === 'tutor') showTutorial();
+  else if (a === 'closeModal') { const md = document.getElementById('modal'); md && md.remove(); }
+  else if (a === 'shareRes') {
+    const r = S.result;
+    share(`Men Zakovat Ligasida ${r.correct}/${r.total} to'g'ri javob berib, ${r.points} ball yig'dim! 🔥${S.me.region ? ' Viloyatim: ' + S.me.region + '.' : ''} Sen ham bellash!`);
+  }
+  else if (a === 'toggle') {
+    CFG[v] = !CFG[v]; LS.set('cfg', CFG);
+    const sw = t.querySelector('.switch'); sw && sw.classList.toggle('on', CFG[v]);
+    if (v === 'anim') document.body.classList.toggle('reduce', !CFG.anim);
+    if (v === 'sound' && CFG.sound) sfx.ok();
+  }
+});
+
+/* ====== BOOT ====== */
+(async function boot() {
+  document.body.classList.toggle('reduce', !CFG.anim);
+  render();
+  const t0 = Date.now();
+  try {
+    await refreshMe();
+    await new Promise(r => setTimeout(r, Math.max(0, 900 - (Date.now() - t0))));
+    if (S.me.region_id) { go('home'); maybeTutorial(); } else go('regions');
+  } catch (e) {
+    app.innerHTML = `<div class="logo"><div><h2>Ulanib bo'lmadi</h2><p class="muted" style="font-weight:700">${errMsg(e)}</p><button class="btn" style="margin-top:16px" onclick="location.reload()">Qayta urinish</button></div></div>`;
+  }
+})();
+</script>
+</body>
+</html>
